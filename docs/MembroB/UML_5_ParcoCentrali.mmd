@@ -1,0 +1,16 @@
+classDiagram
+direction TB
+class ParcoCentrali {
+  +int MAX_CENTRALI$
+  +aggiungi(Centrale c) void
+  +dismetti(Centrale c) void
+  +produciEnergia(Meteo meteo) RisultatoProduzione
+  +accumulaEccesso(int eccesso) int
+  +rilasciaAccumulo(int richiesta) int
+}
+class RisultatoProduzione {
+  -int energiaProdotta
+  -double emissioniCO2
+}
+ParcoCentrali "1" o-- "0..3" Centrale
+ParcoCentrali ..> RisultatoProduzione : crea

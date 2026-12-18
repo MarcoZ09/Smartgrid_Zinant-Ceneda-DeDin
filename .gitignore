@@ -1,0 +1,11 @@
+# File compilati: si rigenerano con javac, non vanno su GitHub
+out/
+bin/
+*.class
+
+# File degli IDE e del sistema operativo
+.idea/
+*.iml
+.vscode/
+Thumbs.db
+desktop.ini

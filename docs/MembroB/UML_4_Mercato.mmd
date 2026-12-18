@@ -1,0 +1,21 @@
+classDiagram
+direction LR
+class MercatoRisorse {
+  +getCostoAcquisto(TipoRisorsa t, int q) int
+  +acquista(TipoRisorsa t, int q) int
+  +rifornisci(int numGiocatori) void
+}
+class ScortaRisorsa {
+  -int disponibile
+  -int capacitaMassima
+  +prezzoUnitario() int
+  +costoPer(int q) int
+}
+class TipoRisorsa {
+  <<enumeration>>
+  CARBONE
+  GAS
+  URANIO
+}
+MercatoRisorse "1" *-- "3" ScortaRisorsa
+ScortaRisorsa --> TipoRisorsa : tipo

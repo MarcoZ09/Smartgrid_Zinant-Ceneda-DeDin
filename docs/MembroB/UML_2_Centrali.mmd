@@ -1,0 +1,39 @@
+classDiagram
+direction TB
+class Centrale {
+  <<abstract>>
+  #int capacitaNominale
+  #double efficienza
+  #int turniBlocco
+  +produci(Meteo meteo) int
+  #calcolaProduzioneTeorica(Meteo meteo) int*
+  +effettuaManutenzione() void
+  +blocca(int turni) void
+}
+class CentraleFossile {
+  -TipoRisorsa combustibile
+  -int scorte
+  +getEmissioniUltimoTurno() double
+}
+class CentraleRinnovabile {
+  -FonteRinnovabile fonte
+}
+class CentraleNucleare {
+  -int scorte
+}
+class CentraleAccumulo {
+  -int caricaAttuale
+  +accumula(int eccesso) int
+  +rilascia(int richiesta) int
+}
+class Rifornibile {
+  <<interface>>
+  +carica(int quantita) void
+  +getSpazioLibero() int
+}
+Centrale <|-- CentraleFossile
+Centrale <|-- CentraleRinnovabile
+Centrale <|-- CentraleNucleare
+Centrale <|-- CentraleAccumulo
+CentraleFossile ..|> Rifornibile
+CentraleNucleare ..|> Rifornibile

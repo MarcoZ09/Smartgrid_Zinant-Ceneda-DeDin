@@ -1,0 +1,168 @@
+classDiagram
+direction TB
+
+class Centrale {
+  <<abstract>>
+  #String id
+  #String nome
+  #int prezzoBase
+  #int capacitaNominale
+  #double efficienza
+  #double usuraPerUtilizzo
+  #int costoFisso
+  #int turniBlocco
+  +produci(Meteo meteo) int
+  #calcolaProduzioneTeorica(Meteo meteo) int*
+  #applicaUsura() void
+  +getEmissioniUltimoTurno() double
+  +getCostoManutenzione() int
+  +effettuaManutenzione() void
+  +blocca(int turni) void
+  +isOperativa() boolean
+  +fineTurno() void
+}
+
+class Rifornibile {
+  <<interface>>
+  +getTipoRisorsa() TipoRisorsa
+  +getScorte() int
+  +getSpazioLibero() int
+  +carica(int quantita) void
+}
+
+class CentraleFossile {
+  -TipoRisorsa combustibile
+  -int consumoPerTurno
+  -int scorte
+  -int capacitaStoccaggio
+  -double emissioniUltimoTurno
+  #calcolaProduzioneTeorica(Meteo meteo) int
+  +getEmissioniUltimoTurno() double
+  +carica(int quantita) void
+}
+
+class CentraleRinnovabile {
+  -FonteRinnovabile fonte
+  #calcolaProduzioneTeorica(Meteo meteo) int
+}
+
+class CentraleNucleare {
+  -int consumoUranio
+  -int scorte
+  -int capacitaStoccaggio
+  #calcolaProduzioneTeorica(Meteo meteo) int
+  +carica(int quantita) void
+}
+
+class CentraleAccumulo {
+  -int capacitaMassima
+  -int caricaAttuale
+  #calcolaProduzioneTeorica(Meteo meteo) int
+  +accumula(int eccesso) int
+  +rilascia(int richiesta) int
+}
+
+class TipoRisorsa {
+  <<enumeration>>
+  CARBONE
+  GAS
+  URANIO
+  -double emissioniPerUnita
+  +getEmissioniPerUnita() double
+}
+
+class FonteRinnovabile {
+  <<enumeration>>
+  SOLARE
+  EOLICA
+}
+
+class CondizioneMeteo {
+  <<enumeration>>
+  SOLEGGIATO
+  VENTOSO
+  NUVOLOSO
+  TEMPESTA
+  -double fattoreSolare
+  -double fattoreEolico
+  +getFattore(FonteRinnovabile f) double
+}
+
+class Meteo {
+  -CondizioneMeteo corrente
+  -double[][] transizioni
+  -Random random
+  +avanzaTurno() CondizioneMeteo
+  +getCondizione() CondizioneMeteo
+  +getFattoreResa(FonteRinnovabile f) double
+  +forzaCondizione(CondizioneMeteo c) void
+}
+
+class MercatoRisorse {
+  -Map~TipoRisorsa, ScortaRisorsa~ scorte
+  +getPrezzoUnitario(TipoRisorsa t) int
+  +getCostoAcquisto(TipoRisorsa t, int q) int
+  +acquista(TipoRisorsa t, int q) int
+  +rifornisci(int numGiocatori) void
+  +aggiungiScorte(TipoRisorsa t, int q) void
+}
+
+class ScortaRisorsa {
+  -TipoRisorsa tipo
+  -int disponibile
+  -int capacitaMassima
+  -int prezzoMin
+  -int prezzoMax
+  -int rifornimentoBase
+  +prezzoUnitario() int
+  +costoPer(int q) int
+  +preleva(int q) void
+  +rifornisci(int q) void
+}
+
+class ParcoCentrali {
+  +int MAX_CENTRALI$
+  -List~Centrale~ centrali
+  +aggiungi(Centrale c) void
+  +dismetti(Centrale c) void
+  +isPieno() boolean
+  +produciEnergia(Meteo meteo) RisultatoProduzione
+  +accumulaEccesso(int eccesso) int
+  +rilasciaAccumulo(int richiesta) int
+  +getSpazioLibero(TipoRisorsa t) int
+  +caricaRisorsa(TipoRisorsa t, int q) void
+  +getCostiFissiTotali() int
+  +getCentrali() List~Centrale~
+}
+
+class RisultatoProduzione {
+  -int energiaProdotta
+  -double emissioniCO2
+  +getEnergiaProdotta() int
+  +getEmissioniCO2() double
+}
+
+class CentraleFactory {
+  +creaDaRecord(Map~String, String~ campi)$ Centrale
+}
+
+class Giocatore {
+  <<Membro C>>
+}
+
+Centrale <|-- CentraleFossile
+Centrale <|-- CentraleRinnovabile
+Centrale <|-- CentraleNucleare
+Centrale <|-- CentraleAccumulo
+Rifornibile <|.. CentraleFossile
+Rifornibile <|.. CentraleNucleare
+CentraleFossile --> TipoRisorsa : combustibile
+CentraleRinnovabile --> FonteRinnovabile : fonte
+Centrale ..> Meteo : usa
+Meteo --> CondizioneMeteo : corrente
+MercatoRisorse "1" *-- "3" ScortaRisorsa
+ScortaRisorsa --> TipoRisorsa
+ParcoCentrali "1" o-- "0..3" Centrale
+ParcoCentrali ..> RisultatoProduzione : crea
+CentraleFactory ..> Centrale : crea
+Giocatore "1" *-- "1" ParcoCentrali

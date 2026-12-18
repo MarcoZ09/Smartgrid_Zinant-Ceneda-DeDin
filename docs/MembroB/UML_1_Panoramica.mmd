@@ -1,0 +1,14 @@
+classDiagram
+direction TB
+class Giocatore {
+  <<Membro C>>
+}
+Giocatore "1" *-- "1" ParcoCentrali
+CentraleFactory ..> Centrale : crea
+class Centrale {
+  <<abstract>>
+}
+ParcoCentrali "1" o-- "0..3" Centrale : contiene
+ParcoCentrali ..> RisultatoProduzione : crea
+ParcoCentrali ..> Meteo : usa
+MercatoRisorse "1" *-- "3" ScortaRisorsa

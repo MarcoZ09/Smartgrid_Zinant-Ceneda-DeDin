@@ -1,0 +1,23 @@
+classDiagram
+direction LR
+class Meteo {
+  -CondizioneMeteo corrente
+  -double[][] transizioni
+  +avanzaTurno() CondizioneMeteo
+  +getFattoreResa(FonteRinnovabile f) double
+  +forzaCondizione(CondizioneMeteo c) void
+}
+class CondizioneMeteo {
+  <<enumeration>>
+  SOLEGGIATO
+  VENTOSO
+  NUVOLOSO
+  TEMPESTA
+}
+class FonteRinnovabile {
+  <<enumeration>>
+  SOLARE
+  EOLICA
+}
+Meteo --> CondizioneMeteo : corrente
+Meteo ..> FonteRinnovabile : usa
